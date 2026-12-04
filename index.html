@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Dip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="head">
+    <h1>Lucky Dip</h1>
+    <p class="standfirst">One draw each. A random two-digit number between 00 and 99 &mdash; the highest number wins.</p>
+  </header>
+
+  <section class="stage">
+    <div class="reels" id="reels" aria-live="polite" aria-label="Your number">
+      <div class="reel" id="reel0"><div class="strip" id="strip0"></div></div>
+      <div class="reel" id="reel1"><div class="strip" id="strip1"></div></div>
+    </div>
+    <p class="caption" id="caption">Press the button. The wheels do the rest.</p>
+  </section>
+
+  <section class="action">
+    <button class="btn primary" id="drawBtn" type="button">Draw my number</button>
+  </section>
+
+  <section class="after" id="after" hidden>
+    <div class="result">
+      <span class="resultlabel">Your number</span>
+      <span class="resultnum" id="resultNum">00</span>
+      <button class="btn" id="copyBtn" type="button">Copy</button>
+    </div>
+    <ol class="steps">
+      <li>Copy your number.</li>
+      <li>Send it in <a id="formLink" href="#">the form</a>. Put your name on it.</li>
+      <li>Highest number wins. One entry each.</li>
+    </ol>
+    <p class="smallprint" id="smallprint">You've had your draw &mdash; this number is yours for keeps.</p>
+  </section>
+
+</main>
+<script src="draw.js"></script>
+</body>
+</html>
