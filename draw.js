@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 /* ── Paste the form link between the quotes once the form exists. ── */
 const FORM_URL = '';
 
-const KEY  = 'ld.draw.v1';
+const KEY   = 'ld.draw.v1';
 const TURNS = [12, 15];          // whole turns each wheel makes before it settles
 const MS    = [2600, 3450];      // and how long each takes to get there
 
@@ -22,7 +22,16 @@ function pick() {
   return face(v % n);
 }
 
-/* ── the wheels ── */
+const S0 = $('#strip0'), S1 = $('#strip1');
+
+/* ── the wheels ──
+   One cell per digit. The travel is (cells × cell height), and the cell height
+   has to be measured off a rendered cell: the reel's own clientHeight excludes
+   its border, and a couple of pixels of difference compounds over 150 cells. */
+function cellHeight(strip) {
+  const cell = strip.firstElementChild;
+  return cell ? cell.getBoundingClientRect().height : 0;
+}
 function fill(strip, target, turns) {
   const land = turns * 10 + target;
   let html = '';
@@ -32,22 +41,26 @@ function fill(strip, target, turns) {
   strip.style.transform = 'translateY(0)';
   return land;
 }
-function roll(strip, reel, land, ms) {
-  const y = land * reel.clientHeight;
+function park(strip, land) {
+  strip.style.transform = 'translateY(-' + (land * cellHeight(strip)) + 'px)';
+}
+function roll(strip, land, ms) {
+  const y = land * cellHeight(strip);
   void strip.offsetWidth;                       // flush, so the transition actually runs
   strip.style.transition = 'transform ' + ms + 'ms cubic-bezier(.16,.84,.26,1.015)';
   strip.style.transform = 'translateY(-' + y + 'px)';
 }
-function settle(strip, reel, target) {          // no animation, for a number already drawn
-  const land = fill(strip, target, 0);
-  strip.style.transform = 'translateY(-' + land * reel.clientHeight + 'px)';
+function settle(strip, target) {                // no animation: park on the digit
+  park(strip, fill(strip, target, 0));
 }
 
 /* ── state ── */
 const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 const keep  = n  => { try { localStorage.setItem(KEY, n); } catch (e) {} };
+let drawn = null;
 
 function reveal(n, scroll) {
+  drawn = n;
   $('#resultNum').textContent = n;
   $('#after').hidden = false;
   $('#drawBtn').disabled = true;
@@ -59,18 +72,16 @@ function reveal(n, scroll) {
 
 function run() {
   const n = pick();
-  const r0 = $('#reel0'), r1 = $('#reel1');
-  const s0 = $('#strip0'), s1 = $('#strip1');
 
   $('#reels').classList.remove('idle');
   $('#drawBtn').disabled = true;
-  $('#caption').textContent = 'Drawing…';
+  $('#caption').textContent = 'Drawing\u2026';
 
-  const l0 = fill(s0, +n[0], TURNS[0]);
-  const l1 = fill(s1, +n[1], TURNS[1]);
+  const l0 = fill(S0, +n[0], TURNS[0]);
+  const l1 = fill(S1, +n[1], TURNS[1]);
   requestAnimationFrame(() => {
-    roll(s0, r0, l0, MS[0]);
-    roll(s1, r1, l1, MS[1]);
+    roll(S0, l0, MS[0]);
+    roll(S1, l1, MS[1]);
   });
 
   // Finish when the slower wheel actually stops, not when a timer says it should
@@ -79,12 +90,12 @@ function run() {
   const finish = () => {
     if (done) return;
     done = true;
-    settle(s0, r0, +n[0]);          // park the wheels exactly on the number
-    settle(s1, r1, +n[1]);
+    settle(S0, +n[0]);              // park the wheels exactly on the number
+    settle(S1, +n[1]);
     keep(n);
     reveal(n, true);
   };
-  s1.addEventListener('transitionend', finish, { once: true });
+  S1.addEventListener('transitionend', finish, { once: true });
   setTimeout(finish, MS[1] + 1500);
 }
 
@@ -99,6 +110,14 @@ $('#copyBtn').addEventListener('click', () => {
     setTimeout(() => { b.textContent = 'Copy'; }, 1600);
   };
   navigator.clipboard.writeText(n).then(done, () => prompt('Your number:', n));
+});
+
+// the cells are sized in vw, so a rotation or a resize moves them
+let resizing;
+addEventListener('resize', () => {
+  if (!drawn) return;
+  clearTimeout(resizing);
+  resizing = setTimeout(() => { settle(S0, +drawn[0]); settle(S1, +drawn[1]); }, 120);
 });
 
 (function boot() {
@@ -117,13 +136,13 @@ $('#copyBtn').addEventListener('click', () => {
 
   const had = saved();
   if (had && /^\d\d$/.test(had)) {
-    settle($('#strip0'), $('#reel0'), +had[0]);
-    settle($('#strip1'), $('#reel1'), +had[1]);
-    reveal(had);
+    settle(S0, +had[0]);
+    settle(S1, +had[1]);
+    reveal(had, false);
   } else {
     $('#reels').classList.add('idle');
-    fill($('#strip0'), 0, 0);
-    fill($('#strip1'), 0, 0);
+    fill(S0, 0, 0);
+    fill(S1, 0, 0);
   }
 })();
 
