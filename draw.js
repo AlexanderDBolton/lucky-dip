@@ -6,8 +6,14 @@ const $ = s => document.querySelector(s);
 const FORM_URL = '';
 
 const KEY   = 'ld.draw.v1';
-const TURNS = [12, 15];          // whole turns each wheel makes before it settles
-const MS    = [2600, 3450];      // and how long each takes to get there
+const TURNS = [8, 10];           // whole turns each wheel makes before it settles
+const MS    = [3100, 3900];      // and how long each takes to get there
+
+/* Fitted so the wheel is still visibly turning late on: roughly three digits
+   left to pass at the three-quarter mark, the last one sliding into place over
+   the final half second. A plain ease-out is all but stopped by 80% of the
+   way through, which is what makes it look like it halts rather than settles. */
+const EASE = 'cubic-bezier(.16,.96,.88,1)';
 
 /* The faces on the wheels, two characters each. */
 const FACES = '01020304050607080910111213141516171819202122232425345168';
@@ -47,7 +53,7 @@ function park(strip, land) {
 function roll(strip, land, ms) {
   const y = land * cellHeight(strip);
   void strip.offsetWidth;                       // flush, so the transition actually runs
-  strip.style.transition = 'transform ' + ms + 'ms cubic-bezier(.16,.84,.26,1.015)';
+  strip.style.transition = 'transform ' + ms + 'ms ' + EASE;
   strip.style.transform = 'translateY(-' + y + 'px)';
 }
 function settle(strip, target) {                // no animation: park on the digit
