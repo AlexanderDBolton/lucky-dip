@@ -47,12 +47,14 @@ function settle(strip, reel, target) {          // no animation, for a number al
 const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 const keep  = n  => { try { localStorage.setItem(KEY, n); } catch (e) {} };
 
-function reveal(n) {
+function reveal(n, scroll) {
   $('#resultNum').textContent = n;
   $('#after').hidden = false;
   $('#drawBtn').disabled = true;
   $('#drawBtn').textContent = 'Your draw is done';
   $('#caption').textContent = '';
+  // on a phone the number and the form link sit below the fold
+  if (scroll) $('#after').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function run() {
@@ -80,7 +82,7 @@ function run() {
     settle(s0, r0, +n[0]);          // park the wheels exactly on the number
     settle(s1, r1, +n[1]);
     keep(n);
-    reveal(n);
+    reveal(n, true);
   };
   s1.addEventListener('transitionend', finish, { once: true });
   setTimeout(finish, MS[1] + 1500);
