@@ -2,8 +2,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 
-/* ── Paste the form link between the quotes once the form exists. ── */
-const FORM_URL = '';
+/* ── Where the number gets submitted. ── */
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScna-y5D4zbaw_77YVBoePRsV4biemWpuX1Um2MWIBdKS-wNQ/viewform';
 
 const KEY   = 'ld.draw.v1';
 const TURNS = [8, 10];           // whole turns each wheel makes before it settles
